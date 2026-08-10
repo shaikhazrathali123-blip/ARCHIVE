@@ -1,0 +1,6 @@
+{
+  "name": "Wall Poster Store",
+  "description": "Zara-inspired minimal black & white wall poster store with mobile-first catalog, filters, high-resolution frame mockups, cart, and seamless checkout.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

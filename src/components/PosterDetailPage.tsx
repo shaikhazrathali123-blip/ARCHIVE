@@ -132,7 +132,7 @@ export const PosterDetailPage: React.FC<PosterDetailPageProps> = ({
             </button>
 
             {/* Stage Badge */}
-            <div className="absolute top-4 left-4 bg-black/80 backdrop-blur-md px-2.5 py-1 border border-neutral-800 text-[9px] font-mono tracking-widest text-neutral-300 uppercase">
+            <div className="absolute top-4 left-4 bg-black/80 backdrop-blur-md px-2.5 py-1 border border-neutral-800 text-[9px] font-mono tracking-widest text-neutral-300 uppercase hidden">
               {slides[activeImageIndex].title}
             </div>
           </div>

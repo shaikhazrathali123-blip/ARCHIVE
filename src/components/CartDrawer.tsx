@@ -217,7 +217,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
               onClick={onProceedToCheckout}
               className="w-full bg-white text-black py-4 text-xs uppercase tracking-[0.25em] font-medium hover:bg-neutral-200 transition-colors flex items-center justify-center gap-2"
             >
-              <span>SEAMLESS CHECKOUT</span>
+              <span>CHECKOUT</span>
               <ArrowRight className="w-4 h-4" />
             </button>
           </div>

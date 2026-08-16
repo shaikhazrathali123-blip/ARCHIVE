@@ -74,7 +74,7 @@ export const WishlistDrawer: React.FC<WishlistDrawerProps> = ({
                   <h4 className="text-xs font-serif uppercase tracking-widest text-white truncate">
                     {poster.title}
                   </h4>
-                  <span className="text-[10px] text-neutral-400 font-mono block mt-1">FROM ${poster.basePrice}</span>
+                  <span className="text-[10px] text-neutral-400 font-mono block mt-1">FROM ₹{poster.basePrice}</span>
                 </div>
 
                 <button

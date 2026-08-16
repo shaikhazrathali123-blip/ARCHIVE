@@ -40,7 +40,7 @@ export const PosterCard: React.FC<PosterCardProps> = ({
         {/* Subtle Frame Effect Container */}
         <div className="relative w-full h-full shadow-2xl transition-transform duration-500 group-hover:scale-[1.02] flex items-center justify-center">
           <img
-            src={showMockup ? poster.mockupUrl : poster.imageUrl}
+            src={showMockup ? poster.mockupUrl : poster.imageUrl1}
             alt={poster.title}
             referrerPolicy="no-referrer"
             className="w-full h-full object-cover object-center filter transition-all duration-500"
@@ -83,19 +83,10 @@ export const PosterCard: React.FC<PosterCardProps> = ({
 
         {/* Hover Controls: Toggle Room View */}
         <div className="absolute bottom-2 left-2 right-2 sm:bottom-3 sm:left-3 sm:right-3 flex items-center justify-between gap-1 opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-10">
-          <button
-            onClick={(e) => {
-              e.stopPropagation();
-              setShowMockup(!showMockup);
-            }}
-            className="text-[9px] sm:text-[10px] uppercase tracking-[0.1em] bg-black/90 border border-neutral-700 text-neutral-300 hover:text-white hover:border-white px-2 py-0.5 sm:px-2.5 sm:py-1 backdrop-blur-md transition-all flex items-center gap-1"
-          >
-            <Eye className="w-2.5 h-2.5 sm:w-3 sm:h-3" />
-            <span>{showMockup ? 'ART' : 'ROOM'}</span>
-          </button>
+     
 
           <span className="text-[9px] sm:text-[10px] font-mono text-neutral-400 bg-black/80 px-1.5 py-0.5 border border-neutral-800">
-            300 DPI
+            300 GSM
           </span>
         </div>
       </div>
@@ -118,7 +109,9 @@ export const PosterCard: React.FC<PosterCardProps> = ({
 
           <div className="mt-2 pt-1.5 sm:pt-2 border-t border-neutral-950 flex items-center justify-between text-xs">
             <span className="text-[9px] sm:text-[10px] uppercase tracking-widest text-neutral-500">FROM</span>
-            <span className="font-mono text-white font-medium text-xs sm:text-sm">${poster.basePrice}</span>
+<span className="font-semibold text-white text-sm sm:text-base tracking-tight">
+  ₹{poster.basePrice.toLocaleString('en-IN')}
+</span>
           </div>
         </div>
 

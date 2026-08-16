@@ -12,12 +12,9 @@ interface HeroProps {
 
 const CATEGORIES: PosterCategory[] = [
   'All',
-  'Architectural',
-  'Typography',
-  'Abstract Geometry',
-  'Minimalist Botanicals',
-  'Monochrome Portraits',
-  'Dark Moody Landscapes'
+  'Cars',
+  'Anime',
+
 ];
 
 export const Hero: React.FC<HeroProps> = ({

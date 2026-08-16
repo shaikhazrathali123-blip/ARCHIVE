@@ -13,12 +13,9 @@ interface FilterBarProps {
 
 const CATEGORIES: PosterCategory[] = [
   'All',
-  'Architectural',
-  'Typography',
-  'Abstract Geometry',
-  'Minimalist Botanicals',
-  'Monochrome Portraits',
-  'Dark Moody Landscapes'
+  'Cars',
+  'Anime',
+
 ];
 
 const ASPECT_RATIOS: AspectRatio[] = [

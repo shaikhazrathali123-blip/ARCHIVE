@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo ,useEffect} from 'react';
 import { Poster, FilterState, CartItem, PosterSize, FrameOption, PaperFinish, PosterCategory } from './types';
 import { POSTERS, POSTER_SIZES, FRAME_OPTIONS, PAPER_FINISHES } from './data/posters';
 
@@ -19,7 +19,6 @@ export default function App() {
   const [filterState, setFilterState] = useState<FilterState>({
     category: 'All',
     aspectRatio: 'All',
-    maxPrice: 60,
     searchQuery: '',
     sortBy: 'featured',
     onlyLimited: false
@@ -29,7 +28,6 @@ export default function App() {
   const [gridColumns, setGridColumns] = useState<1 | 2 | 3>(2);
 
   // State: Cart & Wishlist
-  const [cart, setCart] = useState<CartItem[]>([]);
   const [wishlist, setWishlist] = useState<Poster[]>([]);
 
   // State: Modals & Drawers
@@ -49,53 +47,74 @@ export default function App() {
   const handleResetFilters = () => {
     setFilterState({
       category: 'All',
-      aspectRatio: 'All',
-      maxPrice: 60,
       searchQuery: '',
       sortBy: 'featured',
       onlyLimited: false
     });
   };
 
-  // Filtered & Sorted Poster Catalog
-  const filteredPosters = useMemo(() => {
-    return POSTERS.filter(poster => {
-      
-      // Category match
-      if (filterState.category !== 'All' && poster.category !== filterState.category) {
+const filteredPosters = useMemo(() => {
+  const posters = POSTERS.filter((poster) => {
+    // Category
+    if (
+      filterState.category !== 'All' &&
+      poster.category !== filterState.category
+    ) {
+      return false;
+    }
+
+
+  
+
+    // Limited Edition
+    if (filterState.onlyLimited && !poster.isLimited) {
+      return false;
+    }
+
+    // Search
+    if (filterState.searchQuery.trim()) {
+      const q = filterState.searchQuery.toLowerCase();
+
+      const matchTitle = poster.title.toLowerCase().includes(q);
+      const matchCategory = poster.category.toLowerCase().includes(q);
+
+      if (!matchTitle  && !matchCategory) {
         return false;
       }
-      // Aspect Ratio match
-      if (filterState.aspectRatio !== 'All' && poster.aspectRatio !== filterState.aspectRatio) {
-        return false;
-      }
-      // Price match
-      if (poster.basePrice > filterState.maxPrice) {
-        return false;
-      }
-      // Limited edition match
-      if (filterState.onlyLimited && !poster.isLimited) {
-        return false;
-      }
-      // Search query
-      if (filterState.searchQuery.trim()) {
-        const q = filterState.searchQuery.toLowerCase();
-        const matchTitle = poster.title.toLowerCase().includes(q);
-        const matchCode = poster.code.toLowerCase().includes(q);
-        const matchArtist = poster.artist.toLowerCase().includes(q);
-        const matchCategory = poster.category.toLowerCase().includes(q);
-        if (!matchTitle && !matchCode && !matchArtist && !matchCategory) {
-          return false;
-        }
-      }
-      return true;
-    }).sort((a, b) => {
-      if (filterState.sortBy === 'price-asc') return a.basePrice - b.basePrice;
-      if (filterState.sortBy === 'price-desc') return b.basePrice - a.basePrice;
-      if (filterState.sortBy === 'newest') return (b.isNew ? 1 : 0) - (a.isNew ? 1 : 0);
-      return 0; // Default curated featured
-    });
-  }, [filterState]);
+    }
+
+    return true;
+  });
+
+  // 🎲 Random posters when "All" category is selected
+  if (filterState.category === 'All') {
+    const shuffled = [...posters];
+
+    for (let i = shuffled.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+    }
+
+    return shuffled;
+  }
+
+  // Normal sorting when a category is selected
+  return posters.sort((a, b) => {
+    if (filterState.sortBy === 'price-asc') {
+      return a.basePrice - b.basePrice;
+    }
+
+    if (filterState.sortBy === 'price-desc') {
+      return b.basePrice - a.basePrice;
+    }
+
+    if (filterState.sortBy === 'newest') {
+      return (b.isNew ? 1 : 0) - (a.isNew ? 1 : 0);
+    }
+
+    return 0;
+  });
+}, [filterState]);
 
   // Wishlist Handlers
   const handleToggleWishlist = (poster: Poster) => {
@@ -109,46 +128,69 @@ export default function App() {
     });
   };
 
-  // Cart Handlers
-  const handleAddToCart = (
-    poster: Poster,
-    size: PosterSize,
-    frame: FrameOption,
-    paper: PaperFinish,
-    isDigitalOnly: boolean,
-    quantity: number = 1
-  ) => {
-    const unitPrice = isDigitalOnly
-      ? 25
-      : poster.basePrice + size.priceDelta + frame.price + paper.price;
+// Load cart from localStorage
+const [cart, setCart] = useState<CartItem[]>(() => {
+  try {
+    const savedCart = localStorage.getItem("cart");
+    return savedCart ? JSON.parse(savedCart) : [];
+  } catch {
+    return [];
+  }
+});
 
-    const cartItemId = `${poster.id}-${size.id}-${frame.id}-${paper.id}-${isDigitalOnly ? 'digital' : 'physical'}`;
+// Save cart whenever it changes
+useEffect(() => {
+  localStorage.setItem("cart", JSON.stringify(cart));
+}, [cart]);
 
-    setCart(prev => {
-      const existingIndex = prev.findIndex(item => item.id === cartItemId);
-      if (existingIndex > -1) {
-        const updated = [...prev];
-        updated[existingIndex].quantity += quantity;
-        return updated;
-      } else {
-        return [
-          ...prev,
-          {
-            id: cartItemId,
-            poster,
-            size,
-            frame,
-            paper,
-            isDigitalOnly,
-            quantity: quantity,
-            totalUnitPrice: unitPrice
-          }
-        ];
+
+// Cart Handler
+const handleAddToCart = (
+  poster: Poster,
+  size: PosterSize,
+  frame: FrameOption,
+  paper: PaperFinish,
+  isDigitalOnly: boolean,
+  quantity: number = 1
+) => {
+  const unitPrice = isDigitalOnly
+    ? 25
+    : poster.basePrice + size.priceDelta + frame.price + paper.price;
+
+  const cartItemId = `${poster.id}-${size.id}-${frame.id}-${paper.id}-${
+    isDigitalOnly ? "digital" : "physical"
+  }`;
+
+  setCart(prev => {
+    const existingIndex = prev.findIndex(
+      item => item.id === cartItemId
+    );
+
+    if (existingIndex > -1) {
+      return prev.map((item, index) =>
+        index === existingIndex
+          ? { ...item, quantity: item.quantity + quantity }
+          : item
+      );
+    }
+
+    return [
+      ...prev,
+      {
+        id: cartItemId,
+        poster,
+        size,
+        frame,
+        paper,
+        isDigitalOnly,
+        quantity,
+        totalUnitPrice: unitPrice
       }
-    });
+    ];
+  });
 
-    setIsCartOpen(true);
-  };
+  setIsCartOpen(true);
+};
 
   const handleQuickAdd = (poster: Poster) => {
     handleAddToCart(poster, POSTER_SIZES[1], FRAME_OPTIONS[1], PAPER_FINISHES[0], false);
@@ -175,6 +217,55 @@ export default function App() {
   const handleCompleteOrder = () => {
     setCart([]);
   };
+
+
+  const handleProceedToCheckout = () => {
+  const savedCart = localStorage.getItem("cart");
+
+  if (!savedCart) {
+    alert("Your cart is empty");
+    return;
+  }
+
+  const cartItems: CartItem[] = JSON.parse(savedCart);
+
+  console.log(cartItems)
+
+  if (cartItems.length === 0) {
+    alert("Your cart is empty");
+    return;
+  }
+
+  let message = `Hi, I would like to place an order:%0A%0A`;
+
+  cartItems.forEach((item, index) => {
+    message += `*${index + 1}. ${item.poster.imageUrl1}*%0A`;
+    message += `${item.poster.title}%0A`;
+    
+    message += `Size: ${item.size.label}%0A`;
+    message += `Frame: ${item.frame.name}%0A`;
+    message += `Paper: ${item.paper.name}%0A`;
+    message += `Type: ${item.isDigitalOnly ? "Digital" : "Physical"}%0A`;
+    message += `Quantity: ${item.quantity}%0A`;
+    message += `Price: ₹${item.totalUnitPrice}%0A`;
+    message += `Subtotal: ₹${item.totalUnitPrice * item.quantity}%0A%0A`;
+  });
+
+  const total = cartItems.reduce(
+    (sum, item) => sum + item.totalUnitPrice * item.quantity,
+    0
+  );
+
+  message += `*Total: ₹${total}*%0A%0A`;
+  message += `Please confirm my order.`;
+
+  const phoneNumber = "918520800787"; // replace with your WhatsApp number
+
+  window.open(
+    `https://wa.me/${phoneNumber}?text=${message}`,
+    "_blank"
+  );
+};
 
   // Dynamic Grid Columns (1 = Single column, 2 = Double column mobile & desktop, 3 = Double mobile / Triple desktop)
   const gridClass = 
@@ -304,10 +395,8 @@ export default function App() {
         items={cart}
         onUpdateQuantity={handleUpdateCartQuantity}
         onRemoveItem={handleRemoveCartItem}
-        onProceedToCheckout={() => {
-          setIsCartOpen(false);
-          setIsCheckoutOpen(true);
-        }}
+        onProceedToCheckout={handleProceedToCheckout}
+
       />
 
       {/* Wishlist Drawer */}

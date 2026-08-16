@@ -46,9 +46,9 @@ export const PosterDetailPage: React.FC<PosterDetailPageProps> = ({
 
   // Multi-image slider sources
   const slides = [
-    { id: 0, title: 'ARTWORK PRINT', url: poster.imageUrl, alt: 'Art Print' },
-    { id: 1, title: 'INTERIOR DISPLAY', url: poster.mockupUrl, alt: 'Room Mockup' },
-    { id: 2, title: 'ARCHIVAL DETAIL', url: poster.imageUrl, alt: 'Texture Detail' }
+    { id: 0, title: 'ARTWORK PRINT', url: poster.imageUrl1, alt: 'Art Print' },
+    { id: 1, title: 'INTERIOR DISPLAY', url: poster.imageUrl2, alt: 'Room Mockup' },
+    { id: 2, title: 'Size Mockup', url: poster.imageUrl3, alt: 'Texture Detail' }
   ];
 
   const unitPrice = poster.basePrice + selectedSize.priceDelta + selectedFrame.price;
@@ -69,7 +69,7 @@ export const PosterDetailPage: React.FC<PosterDetailPageProps> = ({
 
   // Related posters from same or similar category
   const relatedPosters = allPosters
-    .filter(p => p.id !== poster.id)
+    .filter(p => p.id !== poster.id && p.category == poster.category )
     .slice(0, 4);
 
   return (
@@ -104,13 +104,13 @@ export const PosterDetailPage: React.FC<PosterDetailPageProps> = ({
           <div className="relative w-full aspect-[3/4] sm:aspect-[4/3] bg-neutral-950 border border-neutral-900 overflow-hidden flex items-center justify-center p-6 sm:p-10 group">
             
             {/* Framed Artwork Display */}
-            <div className={`relative max-h-full transition-all duration-300 flex items-center justify-center ${selectedFrame.borderStyle}`}>
+            <div className={`relative max-h-full transition-all duration-300 flex items-center justify-center `}>
               <img
                 src={slides[activeImageIndex].url}
                 alt={slides[activeImageIndex].alt}
                 referrerPolicy="no-referrer"
                 className={`max-h-[55vh] object-contain transition-all duration-500 ${
-                  activeImageIndex === 2 ? 'scale-125' : 'scale-100'
+                  activeImageIndex === 2 ? 'scale-125' : 'scale-125'
                 }`}
               />
             </div>
@@ -186,8 +186,8 @@ export const PosterDetailPage: React.FC<PosterDetailPageProps> = ({
           <div className="flex items-baseline justify-between border-b border-neutral-900 pb-4">
             <span className="text-[10px] font-mono tracking-widest text-neutral-500 uppercase">UNIT PRICE</span>
             <div className="text-right">
-              <span className="text-3xl font-mono text-white font-semibold">${unitPrice}</span>
-              <span className="text-[10px] font-mono text-neutral-500 block">INCL. TAXES</span>
+              <span className="text-3xl font-mono text-white font-semibold">₹{unitPrice.toLocaleString('en-IN')}</span>
+              {/* <span className="text-[10px] font-mono text-neutral-500 block">INCL. TAXES</span> */}
             </div>
           </div>
 
@@ -212,7 +212,7 @@ export const PosterDetailPage: React.FC<PosterDetailPageProps> = ({
                   >
                     <div className="text-base font-serif tracking-widest">{size.label}</div>
                     <div className="text-[9px] font-mono opacity-80 mt-0.5">
-                      {size.priceDelta === 0 ? 'STANDARD' : `+$${size.priceDelta}`}
+                      {size.priceDelta === 0 ? '+₹0' : `+₹${size.priceDelta}`}
                     </div>
                   </button>
                 );
@@ -249,7 +249,7 @@ export const PosterDetailPage: React.FC<PosterDetailPageProps> = ({
                       </span>
                     </div>
                     <span className="text-[10px] font-mono text-neutral-400">
-                      {frame.price === 0 ? '+$0' : `+$${frame.price}`}
+                      {frame.price === 0 ? '+₹0' : `+ ₹${frame.price}`}
                     </span>
                   </button>
                 );
@@ -303,7 +303,7 @@ export const PosterDetailPage: React.FC<PosterDetailPageProps> = ({
           <div className="pt-4 border-t border-neutral-900 space-y-3">
             <div className="flex items-center justify-between font-mono">
               <span className="text-[10px] tracking-widest text-neutral-500 uppercase">TOTAL AMOUNT</span>
-              <span className="text-2xl font-bold text-white">${totalPrice}</span>
+              <span className="text-2xl font-bold text-white">₹{totalPrice}</span>
             </div>
 
             <button
@@ -316,13 +316,13 @@ export const PosterDetailPage: React.FC<PosterDetailPageProps> = ({
                   <span>ADDED TO BAG!</span>
                 </>
               ) : (
-                <span>ADD TO BAG — ${totalPrice}</span>
+                <span>ADD TO BAG — ₹{totalPrice}</span>
               )}
             </button>
           </div>
 
           {/* Guarantees */}
-          <div className="grid grid-cols-3 gap-2 pt-4 border-t border-neutral-900 text-[9px] font-mono text-neutral-500 uppercase text-center">
+          <div className="grid grid-cols-2 gap-2 pt-4 border-t border-neutral-900 text-[9px] font-mono text-neutral-500 uppercase text-center">
             <div className="p-2 bg-neutral-950 border border-neutral-900 space-y-1">
               <ShieldCheck className="w-3.5 h-3.5 mx-auto text-neutral-400" />
               <span>300 GSM ARCHIVAL</span>
@@ -331,10 +331,7 @@ export const PosterDetailPage: React.FC<PosterDetailPageProps> = ({
               <Truck className="w-3.5 h-3.5 mx-auto text-neutral-400" />
               <span>EXPRESS SHIPPING</span>
             </div>
-            <div className="p-2 bg-neutral-950 border border-neutral-900 space-y-1">
-              <RefreshCw className="w-3.5 h-3.5 mx-auto text-neutral-400" />
-              <span>EASY RETURNS</span>
-            </div>
+            
           </div>
 
         </div>
@@ -364,7 +361,7 @@ export const PosterDetailPage: React.FC<PosterDetailPageProps> = ({
               >
                 <div className="aspect-[3/4] bg-black overflow-hidden relative">
                   <img
-                    src={rel.imageUrl}
+                    src={rel.imageUrl1}
                     alt={rel.title}
                     className="w-full h-full object-cover  opacity-80 group-hover:opacity-100 group-hover:scale-105 transition-all duration-300"
                   />

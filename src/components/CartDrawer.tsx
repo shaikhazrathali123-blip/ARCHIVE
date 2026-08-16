@@ -27,7 +27,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
 
   const subtotal = items.reduce((sum, item) => sum + item.totalUnitPrice * item.quantity, 0);
   const discountAmount = (subtotal * appliedDiscount);
-  const shippingFee = subtotal > 80 || subtotal === 0 ? 0 : 15;
+  const shippingFee = subtotal > 500 || subtotal === 0 ? 0 : 100;
   const finalTotal = Math.max(0, subtotal - discountAmount + shippingFee);
 
   const handleApplyPromo = () => {
@@ -88,7 +88,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                 {/* Poster Thumbnail */}
                 <div className="w-16 h-20 bg-black border border-neutral-800 shrink-0 overflow-hidden p-1 flex items-center justify-center">
                   <img
-                    src={item.poster.imageUrl}
+                    src={item.poster.imageUrl1}
                     alt={item.poster.title}
                     referrerPolicy="no-referrer"
                     className="w-full h-full object-cover "
@@ -120,7 +120,6 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                       <>
                         <div>SIZE: {item.size.label} ({item.size.dimensions})</div>
                         <div className="line-clamp-1">FRAME: {item.frame.name}</div>
-                        <div>PAPER: {item.paper.weight}</div>
                       </>
                     )}
                   </div>
@@ -144,7 +143,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                     </div>
 
                     <span className="font-mono text-xs text-white font-medium">
-                      ${item.totalUnitPrice * item.quantity}
+                      ₹{item.totalUnitPrice * item.quantity}
                     </span>
                   </div>
                 </div>
@@ -158,7 +157,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
           <div className="pt-6 border-t border-neutral-900 space-y-4">
             
             {/* Promo Code Entry */}
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 hidden">
               <div className="relative flex-1">
                 <input
                   type="text"
@@ -196,14 +195,20 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                 </div>
               )}
               <div className="flex justify-between">
-                <span>WORLDWIDE TUBE SHIPPING</span>
+                <span>SHIPPING</span>
                 <span className="text-white">
-                  {shippingFee === 0 ? 'FREE' : `$${shippingFee}`}
+                  {shippingFee === 0 ? 'FREE' : `₹${shippingFee}`}
                 </span>
               </div>
+               
+{shippingFee !== 0 && (
+  <div className="text-xs text-white/50 mt-1">
+    Enjoy free delivery on orders above ₹500
+  </div>
+)}
               <div className="flex justify-between pt-2 border-t border-neutral-900 text-sm text-white font-medium">
                 <span>ESTIMATED TOTAL</span>
-                <span className="text-lg">${finalTotal.toFixed(2)}</span>
+                <span className="text-lg">₹{finalTotal.toFixed(2)}</span>
               </div>
             </div>
 

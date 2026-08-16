@@ -244,8 +244,6 @@ const handleAddToCart = (
     
     message += `Size: ${item.size.label}%0A`;
     message += `Frame: ${item.frame.name}%0A`;
-    message += `Paper: ${item.paper.name}%0A`;
-    message += `Type: ${item.isDigitalOnly ? "Digital" : "Physical"}%0A`;
     message += `Quantity: ${item.quantity}%0A`;
     message += `Price: ₹${item.totalUnitPrice}%0A`;
     message += `Subtotal: ₹${item.totalUnitPrice * item.quantity}%0A%0A`;
